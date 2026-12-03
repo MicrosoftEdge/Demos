@@ -172,7 +172,12 @@ export async function startApp() {
   updateLoop = setInterval(updateUI, 500);
 
   // Show the about dialog if this is the first time the app is started.
-  if (wasStoreEmpty && isFirstUse && !isInstalledPWA && !isSidebarPWA) {
+  // Also show it when the URL contains ?about, so the demo can be linked to directly.
+  const forceAbout = new URLSearchParams(location.search).has('about');
+  if (forceAbout && !isInstalledPWA && !isSidebarPWA) {
+    aboutDialog.showModal();
+    isFirstUse = false;
+  } else if (wasStoreEmpty && isFirstUse && !isInstalledPWA && !isSidebarPWA) {
     aboutDialog.showModal();
     isFirstUse = false;
   }
