@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SVG sprite sheet / CSS Linked Parameters</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="icons.js" defer></script>
+  <script src="demo.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>SVG sprite sheet with CSS Linked Parameters</h1>
+      <p>One SVG, 54 icons. Pass an index and color from the host page;
+        CSS inside the SVG selects the icon.</p>
+      <p class="setup"><strong>Firefox:</strong> set
+        <code>layout.css.link-parameters.enabled</code> to <code>true</code>
+        in <code>about:config</code>.<br>
+        <strong>Edge / Chrome:</strong> enable Experimental Web Platform features
+        and restart, or launch with <code>--enable-blink-features=CSSLinkParametersProperty</code>.</p>
+      <p id="support" role="status">Checking Linked Parameters support...</p>
+    </header>
+
+    <div class="demo-grid">
+      <section aria-labelledby="preview-heading">
+        <h2 id="preview-heading">Icon picker</h2>
+        <div class="picker">
+          <div>
+            <div class="preview-stage">
+              <img id="preview" class="linked-icon" src="sprite.svg#icon" width="128" height="128"
+                alt="Home" style="--icon-index: 21">
+            </div>
+            <p id="selected-name" aria-live="polite">21 / Home</p>
+          </div>
+          <div>
+            <label for="icon-select">Icon</label>
+            <select id="icon-select" disabled></select>
+            <label for="icon-index">Index: <output id="index-value" for="icon-index">21</output></label>
+            <input id="icon-index" type="range" min="0" max="53" value="21" disabled>
+            <label for="icon-color">Color</label>
+            <input id="icon-color" type="color" value="#172554">
+            <p class="coordinates" id="coordinates">Column 1 / Row 2</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="sheet-heading">
+        <h2 id="sheet-heading">Entire sprite sheet</h2>
+        <div class="sheet">
+          <img id="sprite-sheet" class="linked-sheet" src="sprite.svg" width="320" height="192"
+            alt="All 54 icons arranged in sheet order" style="--icon-color: #172554">
+          <div id="cells" aria-label="Choose an icon from the sprite sheet"></div>
+        </div>
+        <p class="caption">10 columns / 6 rows / 24-unit cells. Click to select; arrow keys to move.
+          <a href="sprite.svg" target="_blank" rel="noopener">Open SVG</a>.</p>
+      </section>
+
+      <section aria-labelledby="host-heading">
+        <h2 id="host-heading">Host page markup</h2>
+        <pre><code id="host-code"></code></pre>
+      </section>
+
+      <section aria-labelledby="sprite-heading">
+        <h2 id="sprite-heading">Sprite sheet markup</h2>
+        <pre><code>&lt;svg xmlns="http://www.w3.org/2000/svg"
+     width="240" height="144" viewBox="0 0 240 144"&gt;
+  &lt;view id="icon" viewBox="0 0 24 24"/&gt;
+  &lt;style&gt;
+    :root {
+      --icon-index: clamp(0,
+        round(down, env(--icon-index, 0), 1), 53);
+      --column: mod(var(--icon-index), 10);
+      --row: round(down,
+        calc(var(--icon-index) / 10), 1);
+    }
+    #icons {
+      fill: env(--icon-color, #172554);
+      transform: translate(
+        calc(var(--column) * -24px),
+        calc(var(--row) * -24px)
+      );
+    }
+  &lt;/style&gt;
+  &lt;g id="icons"&gt;
+    &lt;path d="..."/&gt;
+    &lt;path d="..."/&gt;
+    ...
+  &lt;/g&gt;
+&lt;/svg&gt;</code></pre>
+      </section>
+    </div>
+
+    <footer>
+      <p><a href="https://github.com/microsoft/fluentui-system-icons" target="_blank" rel="noopener">Fluent UI System Icons</a>
+        by Microsoft Corporation,
+        <a href="NOTICE.txt" target="_blank" rel="noopener">MIT licensed</a>.
+        <a href="https://drafts.csswg.org/css-link-params/" target="_blank" rel="noopener">CSS Linked Parameters draft</a>.</p>
+    </footer>
+    <noscript><p>JavaScript is required for the picker. The entire sprite sheet still renders above.</p></noscript>
+  </main>
+</body>
+</html>
